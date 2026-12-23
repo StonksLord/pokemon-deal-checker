@@ -1,0 +1,18 @@
+# Collector shorthand -> TCGdex rarity name (exact values from /v2/{lang}/rarities, 2026-12-23).
+# Only unambiguous abbreviations are mapped. Left out on purpose:
+#   UR  -> "Ultra Rare" in English, but Japanese UR cards are the gold ones TCGdex calls "Hyper rare".
+#   SR  -> "Super Rare" in Japanese naming vs "Secret Rare" in English.
+# Ambiguous tokens are treated as part of the name search instead of guessed.
+
+[abbreviations]
+SIR = "Special illustration rare"
+SAR = "Special illustration rare"   # Japanese name for the same rarity (M2-110 is "Special illustration rare")
+IR = "Illustration rare"
+AR = "Illustration rare"            # Japanese "Art Rare"
+HR = "Hyper rare"
+MHR = "Mega Hyper Rare"
+RR = "Double rare"
+RRR = "Triple Rare"
+ACE = "ACE SPEC Rare"
+CHR = "Character Rare"
+CSR = "Character Super Rare"

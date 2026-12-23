@@ -1,0 +1,685 @@
+/* Result, v2 (docs/DESIGN.md rules). The card (CardStage, untouched) and the verdict lead; the rest is
+   quiet: small caps labels, hairlines instead of boxes, tabular figures. One left text edge.
+   Local custom property: --rv-tone (the verdict's status colour, from tokens). */
+
+.rv {
+  container-type: inline-size;
+  --rv-tone: var(--fair);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--text-md);
+  line-height: var(--leading);
+}
+.rv--good_deal { --rv-tone: var(--good); }
+.rv--fair { --rv-tone: var(--fair); }
+.rv--suspiciously_cheap { --rv-tone: var(--suspicious); }
+.rv--overpriced { --rv-tone: var(--overpriced); }
+
+.rv :where(h2, h3, p, ul, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+
+.rv-caps {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  line-height: var(--leading-tight);
+  color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------ card */
+.rv-hero {
+  padding-top: var(--s4);
+  /* the 3D card's canvas reaches past narrow columns: clip it at the page gutter, not the text edge */
+  overflow-x: clip;
+  overflow-clip-margin: var(--gutter);
+}
+
+/* ------------------------------------------------------------------ label (enters as one group) */
+.rv-label {
+  display: grid;
+  gap: var(--s8);
+}
+
+.rv-id__name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.rv-id__meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--s2) !important;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+.rv-id__meta li + li::before {
+  content: '\00B7';
+  margin-inline: var(--s2);
+  color: var(--fg-faint);
+  font-family: var(--font);
+}
+
+/* ------------------------------------------------------------------ verdict */
+.rv-verdict {
+  margin-top: calc(var(--s8) * -1 + var(--s5));
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+}
+.rv-verdict__label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  color: var(--rv-tone);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+.rv-icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin-top: 0.08em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rv-pct {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  margin-top: var(--s3) !important;
+}
+.rv-pct__num {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.rv-pct__dir {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------ prices + gauge */
+.rv-prices {
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+}
+.rv-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s4);
+}
+.rv-figure dt {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.rv-figure dd {
+  display: grid;
+  margin-top: var(--s1);
+}
+.rv-figure__key {
+  width: 2px;
+  height: var(--s3);
+  background: var(--rv-tone);
+}
+.rv-money {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rv-money__cur {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  color: var(--fg-muted);
+}
+.rv-figure__sub {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.rv-gauge {
+  position: relative;
+  margin-top: var(--s6);
+  padding-top: var(--s5); /* room for the "You" label above the needle */
+}
+.rv-gauge__labels {
+  position: relative;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+/* "You" sits over the needle (the total cost), so the market tick needs no label of its own (F14) */
+.rv-gauge__you {
+  position: absolute;
+  top: 0;
+  left: clamp(var(--s4), var(--pos), calc(100% - var(--s4)));
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--fg);
+}
+.rv-gauge__track {
+  position: relative;
+  height: var(--s5);
+}
+.rv-gauge__zone {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--line-strong);
+  /* hairline gaps mark the cutoffs */
+  border-inline: 1px solid var(--bg);
+}
+.rv-gauge__zone.is-active {
+  height: 4px;
+  margin-top: -2px;
+  background: var(--rv-tone);
+}
+.rv-gauge__market {
+  position: absolute;
+  left: 50%;
+  top: var(--s1);
+  bottom: var(--s1);
+  width: 1px;
+  background: var(--fg-faint);
+}
+.rv-gauge__needle {
+  position: absolute;
+  left: var(--pos);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--fg);
+}
+.rv-gauge__labels {
+  height: calc(var(--s5) * 2);
+  margin-top: var(--s1);
+}
+.rv-gauge__labels > span {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: 2px;
+}
+.rv-gauge__labels > span:last-child {
+  text-align: right;
+}
+.rv-gauge__labels > span:not(:first-child):not(:last-child) {
+  text-align: center;
+}
+.rv-gauge__range {
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+.rv-gauge__labels .is-active {
+  color: var(--fg);
+  font-weight: 600;
+}
+.rv-hint {
+  margin-top: var(--s3) !important;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------ summary: hung quote */
+.rv-summary blockquote {
+  margin-top: var(--s2);
+}
+.rv-summary p {
+  font-size: var(--text-md); /* F7: supporting text, not the loudest thing on the result */
+  color: var(--fg-muted);
+  line-height: 1.5;
+  hanging-punctuation: first;
+  text-wrap: pretty; /* no lone last word (F34) */
+}
+.rv-summary p::before {
+  content: '\201C';
+}
+.rv-summary p::after {
+  content: '\201D';
+}
+@supports not (hanging-punctuation: first) {
+  .rv-summary p {
+    text-indent: -0.42em; /* width of an opening quote mark: it hangs outside the text edge */
+  }
+}
+
+/* ------------------------------------------------------------------ confidence */
+.rv-confidence {
+  margin-top: calc(var(--s8) * -1 + var(--s4));
+}
+.rv-conf {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.rv-conf__bars {
+  width: 14px;
+  height: 12px;
+}
+.rv-conf__bars .on {
+  fill: currentColor;
+}
+.rv-conf__bars .off {
+  fill: var(--line-strong);
+}
+.rv-confidence__reason {
+  margin-top: var(--s1) !important;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------ checklist */
+.rv-checks__list {
+  margin-top: var(--s2) !important;
+  padding: 0;
+  list-style: none;
+}
+.rv-checks__list li {
+  border-bottom: 1px solid var(--line);
+}
+/* real checkboxes (F6): the whole row is the tap target; the fill extends past the text edge */
+.rv-checks__item {
+  display: flex;
+  gap: var(--s3);
+  min-height: var(--tap);
+  margin-inline: calc(var(--s2) * -1);
+  padding: var(--s3) var(--s2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.rv-checks__item:hover {
+  background: var(--surface-2);
+}
+.rv-checks__item input {
+  flex-shrink: 0;
+  width: var(--s4);
+  height: var(--s4);
+  margin: 0.2em 0 0;
+  accent-color: var(--accent);
+}
+.rv-checks__item input:checked + span {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--fg-faint);
+}
+.rv-checks__list li:first-child {
+  border-top: 1px solid var(--line);
+}
+.rv-disclaimer {
+  margin-top: var(--s3) !important;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------------ details */
+.rv-details {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rv-details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: calc(var(--tap) + var(--s2));
+  cursor: pointer;
+  list-style: none;
+}
+.rv-details summary::-webkit-details-marker {
+  display: none;
+}
+.rv-details__title-text {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.rv-details__peek {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rv-details__chev {
+  flex-shrink: 0;
+  width: var(--s4);
+  height: var(--s4);
+  fill: none;
+  stroke: var(--fg-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease-out);
+}
+.rv-details[open] .rv-details__chev {
+  transform: rotate(180deg);
+}
+.rv-details__body {
+  padding-bottom: var(--s5);
+}
+.rv-details__title {
+  margin: var(--s8) 0 var(--s2); /* more space above a heading than below it (F16) */
+}
+.rv-details__title:first-of-type {
+  margin-top: var(--s5);
+}
+.rv-dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.rv-dl dt {
+  color: var(--fg-muted);
+}
+.rv-dl--money dd {
+  text-align: right;
+}
+.rv-dl__total {
+  font-weight: 700;
+}
+.rv-dl__total dt {
+  color: var(--fg);
+}
+.rv-dl__sub {
+  color: var(--fg-muted);
+}
+.rv-nowrap {
+  white-space: nowrap;
+}
+.rv-notes {
+  padding-left: var(--s4);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.rv-notes li + li {
+  margin-top: var(--s1);
+}
+.rv-warn {
+  display: flex;
+  gap: var(--s2);
+  margin-top: var(--s4) !important;
+  padding: var(--s3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--suspicious) 12%, var(--bg));
+  font-size: var(--text-sm);
+}
+.rv-warn svg {
+  flex-shrink: 0;
+  width: var(--s4);
+  height: var(--s4);
+  margin-top: 0.15em;
+  fill: none;
+  stroke: var(--suspicious);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-label {
+    animation: none;
+  }
+  .rv-details__chev {
+    transition: none;
+  }
+}
+
+/* Source line under the figures: named source, freshness and rate, always visible (critique F7). */
+.rv-source {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-muted);
+  /* belongs to the numbers above: tight, not the label's generous section gap */
+  margin-top: calc((var(--s8) - var(--s2)) * -1);
+}
+.rv-source__warn {
+  color: var(--suspicious);
+}
+
+
+/* verdict: short label large, the instruction beneath (F29); low confidence stated right here (F19) */
+.rv-verdict__tail {
+  margin-top: var(--s1) !important;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--rv-tone);
+}
+.rv-verdict__caveat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  margin-top: var(--s2) !important;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+/* F25: with room, card on the left (stays in view), verdict and numbers on the right */
+@container (min-width: 640px) {
+  .rv-layout {
+    display: grid;
+    /* the card column must fit the card (md ≈ 260px) plus room to tilt */
+    grid-template-columns: minmax(300px, 5fr) 6fr;
+    gap: var(--s8);
+    align-items: start;
+  }
+  .rv-hero {
+    position: sticky;
+    top: 0;
+    /* two columns: let the card's glow spill into the gap instead of ending in hard edges */
+    overflow: visible;
+  }
+}
+
+/* ================================================================== motion (Impeccable animate)
+   Thesis: one authored moment, the result reveal, staged so the eye goes card -> verdict -> numbers ->
+   the rest. Its length shrinks with use (data-entrance: full -> short -> minimal; none when reopened).
+   Only opacity, transform, blur and masks animate. Content is visible by default (no JS = no motion). */
+.rv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* stage the focus, compressed (motion review): the verdict reads by ~300 ms, everything settles by ~700 ms.
+   Each group fades as one unit; nothing nested inside a fading group fades again. */
+[data-entrance='full'] .rv-id { animation: rv-fade 220ms var(--ease-out) both; }
+[data-entrance='full'] .rv-verdict__label { animation: rv-mask 260ms var(--ease-out) 60ms both; }
+[data-entrance='full'] .rv-verdict__label > svg { animation: rv-pulse 300ms var(--ease-out) 300ms; }
+[data-entrance='full'] :is(.rv-verdict__tail, .rv-verdict__caveat, .rv-pct) { animation: rv-fade 220ms var(--ease-out) 140ms both; }
+[data-entrance='full'] .rv-prices { animation: rv-fade 240ms var(--ease-out) 200ms both; }
+[data-entrance='full'] :is(.rv-gauge__needle, .rv-gauge__you) { animation: rv-needle 420ms var(--ease-out) 240ms both; }
+[data-entrance='full'] :is(.rv-source, .rv-summary, .rv-confidence, .rv-checks, .rv-details),
+[data-entrance='full'] .rv-label > .rv-disclaimer {
+  animation: rv-fade 260ms var(--ease-out) 360ms both;
+}
+
+[data-entrance='short'] .rv-label { animation: rv-fade 160ms var(--ease-out) both; }
+[data-entrance='short'] :is(.rv-gauge__needle, .rv-gauge__you) { animation: rv-needle 240ms var(--ease-out) 60ms both; }
+[data-entrance='short'] .rv-verdict__label > svg,
+[data-entrance='minimal'] .rv-verdict__label > svg { animation: rv-pulse 300ms var(--ease-out) 120ms; }
+
+@keyframes rv-fade {
+  from { opacity: 0; transform: translateY(var(--s2)); }
+}
+/* reveal with a mask: a soft-edged wipe, left to right (eased multi-stop edge, no hard line) */
+@keyframes rv-mask {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+[data-entrance='full'] .rv-verdict__label {
+  width: fit-content; /* the wipe crosses the words, not the empty row */
+  -webkit-mask-image: linear-gradient(90deg, var(--fg) 0%, var(--fg) 40%, color-mix(in oklch, var(--fg) 60%, transparent) 46%, color-mix(in oklch, var(--fg) 20%, transparent) 52%, transparent 58%);
+  mask-image: linear-gradient(90deg, var(--fg) 0%, var(--fg) 40%, color-mix(in oklch, var(--fg) 60%, transparent) 46%, color-mix(in oklch, var(--fg) 20%, transparent) 52%, transparent 58%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+/* the needle travels from the market tick to your price */
+@keyframes rv-needle {
+  from { left: 50%; }
+}
+/* pulse to confirm: one beat, then still */
+@keyframes rv-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* the AI's words arrive after the numbers: a quiet placeholder, then the text unmasks */
+.rv-summary__pending {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s1);
+}
+.rv-summary__line {
+  display: block;
+  height: var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  animation: rv-breathe 1.4s var(--ease-out) infinite alternate;
+}
+.rv-summary__line--short { width: 62%; }
+@keyframes rv-breathe { from { opacity: 0.55; } to { opacity: 1; } }
+.rv-summary__text--arrived {
+  animation: rv-text-in 360ms var(--ease-out) both;
+}
+@keyframes rv-text-in {
+  from { opacity: 0; filter: blur(4px); }
+}
+
+/* checklist tick: pulse to confirm */
+.rv-checks__item input:checked { animation: rv-pulse 300ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* fewer, gentler: one opacity fade on the outermost group; nothing inside fades again or moves */
+  [data-entrance] .rv-label,
+  [data-entrance] .rv-label * {
+    animation: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  [data-entrance='full'] .rv-label,
+  [data-entrance='short'] .rv-label {
+    animation: rv-opacity 160ms linear both !important;
+  }
+  .rv-summary__line { animation: none; }
+  .rv-summary__text--arrived { animation: rv-opacity 160ms linear both; }
+  .rv-checks__item input:checked { animation: none; }
+}
+@keyframes rv-opacity { from { opacity: 0; } }
+
+/* expand the same element: the tapped recent card grows into this card */
+html[data-expanding] .dc-result .rv-hero .cs-box { view-transition-name: dc-expand-card; }
+::view-transition-group(dc-expand-card) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* F17: no double exposure. The old page leaves at once; the new page fades in as one group; only the
+   card frame carries the motion from the tile to the result. */
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(root) {
+  animation: rv-opacity 200ms var(--ease-out) both;
+}
+
+/* F1: hold the reveal (paused at its first frame) until the card is showing, at most 500 ms */
+.rv:not([data-card-ready]) .rv-label,
+.rv:not([data-card-ready]) .rv-label * {
+  animation-play-state: paused !important;
+}
+
+/* F6: a too-good price leads with authenticity checks, tinted, with the disclaimer right beside them */
+.rv--suspiciously_cheap .rv-checks__list li:nth-child(-n + 2) .rv-checks__item > span {
+  color: var(--suspicious);
+  font-weight: 600;
+}
+.rv-disclaimer--lead {
+  margin: var(--s2) 0 0 !important;
+  color: var(--suspicious);
+  font-weight: 500;
+}
+
+/* F15: how the total was made, under the figure */
+.rv-figure__sum {
+  display: block;
+  margin-top: var(--s1);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+/* F7: 3 lines then More */
+.rv-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rv-more {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* F11: with the case column narrowed, the result's two-column layout gives the card the large size */
+@container (min-width: 760px) {
+  .rv-layout .cs--md {
+    --cs-w: 340px;
+  }
+  .rv-layout .cs--md[data-slab] {
+    --cs-w: 380px; /* the slab is wider than the bare card it holds */
+  }
+}

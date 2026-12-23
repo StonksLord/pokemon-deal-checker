@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Link-preview image template (1200x630). Render: node scripts/og/render.mjs -> public/og.png -->
+<html><head><meta charset="utf-8"><style>
+  :root { --bg: #1c1b19; --line: #34322e; --fg: #f3f1ec; --muted: #a29d94; --accent: #d6b46a; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; background: var(--bg); color: var(--fg);
+         font-family: ui-sans-serif, -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; }
+  .wrap { position: absolute; inset: 0; padding: 88px; display: grid; grid-template-columns: 1fr 360px; gap: 64px; align-items: center; }
+  .kicker { font-size: 22px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 92px; line-height: 1; font-weight: 700; letter-spacing: -.03em; margin-top: 20px; }
+  p { font-size: 30px; line-height: 1.35; color: var(--muted); margin-top: 28px; max-width: 620px; font-weight: 500; }
+  .rule { position: absolute; left: 88px; right: 88px; bottom: 72px; border-top: 1px solid var(--line); padding-top: 20px;
+          font-size: 22px; font-weight: 500; color: var(--muted); display: flex; justify-content: space-between; }
+  .stack { position: relative; height: 420px; }
+  .card { position: absolute; width: 250px; height: 349px; border-radius: 16px; border: 3px solid var(--line); background: #22211f; }
+  .card.a { left: 70px; top: 30px; transform: rotate(-9deg); }
+  .card.b { left: 40px; top: 40px; transform: rotate(-3deg); }
+  .card.c { left: 20px; top: 50px; border-color: var(--accent); display: grid; place-items: center; }
+  .card.c svg { width: 120px; }
+</style></head><body><div class="wrap">
+  <div>
+    <div class="kicker">Pokémon TCG</div>
+    <h1>Deal Checker</h1>
+    <p>Paste a listing. Get the exact card, the market price and a verdict.</p>
+  </div>
+  <div class="stack"><div class="card a"></div><div class="card b"></div>
+    <div class="card c"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#d6b46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+</div>
+<div class="rule"><span>English &amp; Japanese singles · graded · sealed</span><span>MYR · AUD</span></div>
+</body></html>

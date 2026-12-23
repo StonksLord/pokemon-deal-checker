@@ -1,0 +1,289 @@
+/* CardStage: the display case. Sizes are driven by --cs-w (card width). */
+.cs {
+  --cs-w: min(260px, 72vw);
+  --cs-rim: var(--accent);
+  --cs-rim-mix: 22%;
+  --cs-drop: rgba(0, 0, 0, 0.6);
+  position: relative;
+  width: var(--cs-w);
+  margin-inline: auto;
+  padding-bottom: calc(var(--cs-w) * 0.3);
+  isolation: isolate;
+  touch-action: pan-y; /* vertical scroll stays the page's; horizontal drags tilt the card */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs--lg { --cs-w: min(360px, 84vw); }
+.cs--sm { --cs-w: 110px; padding-bottom: 0; }
+
+.cs[data-verdict] { --cs-rim-mix: 45%; }
+.cs[data-verdict='good_deal'] { --cs-rim: var(--good); }
+.cs[data-verdict='fair'] { --cs-rim: var(--fair); }
+.cs[data-verdict='suspiciously_cheap'] { --cs-rim: var(--suspicious); }
+.cs[data-verdict='overpriced'] { --cs-rim: var(--overpriced); }
+
+@media (prefers-color-scheme: light) {
+  .cs { --cs-drop: rgba(30, 30, 60, 0.28); }
+}
+
+/* Spotlight behind the exhibit. */
+.cs:not(.cs--sm)::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--cs-w) * -0.45) calc(var(--cs-w) * -0.6) calc(var(--cs-w) * -0.1);
+  background: var(--spotlight);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.cs-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  container-type: inline-size;
+  perspective: calc(var(--cs-w) * 3.6);
+}
+
+/* ---------------------------------------------------------------- WebGL */
+.cs-gl {
+  position: absolute;
+  /* room for tilt, aura, shadow and the floor reflection */
+  inset: calc(var(--cs-w) * -0.3) calc(var(--cs-w) * -0.34) calc(var(--cs-w) * -0.78);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 350ms var(--ease-out);
+}
+.cs-gl.is-ready { opacity: 1; }
+.cs-canvas-host, .cs-canvas { display: block; width: 100%; height: 100%; }
+
+/* Loading: a glass silhouette of the card with a slow shimmer. */
+.cs-skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: 5cqw;
+  background:
+    linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%) 0 0 / 250% 100%,
+    linear-gradient(160deg, var(--surface-strong), var(--surface));
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 0 calc(var(--cs-w) * 0.2) calc(var(--cs-w) * -0.04)
+    color-mix(in srgb, var(--cs-rim) 18%, transparent);
+  animation: cs-shimmer 1.6s linear infinite;
+}
+@keyframes cs-shimmer { to { background-position: -250% 0, 0 0; } }
+
+/* ---------------------------------------------------------------- CSS card */
+.cs-css {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation:
+    cs-enter 1000ms var(--ease-spring) both,
+    cs-float 5.5s 1000ms ease-in-out infinite;
+}
+.cs--sm .cs-css { animation: cs-enter-sm 420ms var(--ease-out) both; }
+
+.cs-css-inner {
+  --mx: 64%;
+  --my: 28%;
+  --hover: 0;
+  position: absolute;
+  inset: 0;
+  border-radius: 5cqw;
+  overflow: hidden;
+  background: #11131a;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  will-change: transform;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cs-rim) calc(var(--cs-rim-mix) * 0.9), rgba(255, 255, 255, 0.14)),
+    0 0 calc(var(--cs-w) * 0.22) calc(var(--cs-w) * -0.02) color-mix(in srgb, var(--cs-rim) var(--cs-rim-mix), transparent),
+    0 calc(var(--cs-w) * 0.12) calc(var(--cs-w) * 0.16) calc(var(--cs-w) * -0.06) var(--cs-drop);
+}
+
+.cs-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-drag: none;
+}
+
+/* Iridescent foil: color-dodge naturally spares the dark parts of the art. */
+.cs-foil {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(115deg,
+      #ff8fab 0%, #ffd77a 3.5%, #9dffc0 7%, #80dcff 10.5%, #b99bff 14%, #ff8fab 17.5%),
+    linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  background-size: 300% 300%, 220% 220%;
+  background-position: var(--mx) var(--my), calc(100% - var(--mx)) calc(100% - var(--my));
+  mix-blend-mode: color-dodge;
+  opacity: calc(0.16 + var(--hover) * 0.18);
+  filter: brightness(0.72) contrast(1.4) saturate(0.95);
+  pointer-events: none;
+}
+
+/* Glitter: fractal noise, overlaid. */
+.cs-sparkle {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -5.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  background-position: calc(var(--mx) * 0.4) calc(var(--my) * 0.4);
+  mix-blend-mode: overlay;
+  opacity: calc(0.1 + var(--hover) * 0.35);
+  pointer-events: none;
+}
+
+/* Specular glare that follows the pointer. */
+.cs-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.14) 28%, rgba(255, 255, 255, 0) 60%);
+  mix-blend-mode: overlay;
+  opacity: calc(0.45 + var(--hover) * 0.45);
+  pointer-events: none;
+}
+
+/* Placeholder face (no image yet): typeset like a museum label. */
+.cs-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 9cqw 10cqw;
+  box-sizing: border-box;
+  text-align: center;
+  color: #f3f4f7;
+  font-family: var(--font-display);
+  background:
+    radial-gradient(70% 45% at 50% 36%, rgba(142, 162, 255, 0.2), transparent 70%),
+    repeating-linear-gradient(-55deg, rgba(201, 210, 255, 0.06) 0 1px, transparent 1px 2.4cqw),
+    linear-gradient(150deg, #2a2f3d 0%, #161922 45%, #0c0e14 100%);
+}
+.cs-ph::before,
+.cs-ph::after {
+  content: '';
+  position: absolute;
+  border-radius: 3.4cqw;
+  pointer-events: none;
+}
+.cs-ph::before { inset: 4.5cqw; border: 0.4cqw solid rgba(210, 218, 240, 0.38); }
+.cs-ph::after { inset: 6.4cqw; border: 0.2cqw solid rgba(210, 218, 240, 0.14); border-radius: 2.4cqw; }
+.cs-ph-emblem {
+  width: 40cqw;
+  aspect-ratio: 1;
+  margin: 12cqw 0 7cqw;
+  border-radius: 50%;
+  border: 0.8cqw solid rgba(235, 240, 255, 0.75);
+  background:
+    radial-gradient(circle, transparent 9cqw, rgba(235, 240, 255, 0.75) 9cqw 9.8cqw, transparent 9.8cqw),
+    linear-gradient(rgba(235, 240, 255, 0.7), rgba(235, 240, 255, 0.7)) center / 100% 0.3cqw no-repeat;
+  box-shadow: inset 0 0 0 4cqw transparent, inset 0 0 0 4.3cqw rgba(235, 240, 255, 0.35);
+}
+.cs-ph-name {
+  font-size: 9.4cqw;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+}
+.cs-ph-rule { width: 16cqw; height: 0.3cqw; margin: 3.4cqw 0 2.6cqw; background: rgba(210, 218, 240, 0.35); }
+.cs-ph-meta { font-size: 4.6cqw; font-weight: 500; color: #c3c8d6; font-variant-numeric: tabular-nums; }
+.cs-ph-note {
+  position: absolute;
+  bottom: 10.5cqw;
+  left: 0;
+  right: 0;
+  font-size: 3.4cqw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8b91a2;
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes cs-enter {
+  from { opacity: 0; transform: translateY(14%) rotateY(-110deg) scale(0.9); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cs-enter-sm {
+  from { opacity: 0; transform: translateY(8%) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cs-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 calc(var(--cs-w) * -0.018); }
+}
+
+.cs[data-motion='reduced'] .cs-css,
+.cs[data-motion='reduced'] .cs-skeleton { animation: none; }
+.cs[data-motion='reduced'] .cs-gl { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-css, .cs-skeleton { animation: none; }
+  .cs-gl { transition: none; }
+}
+
+
+/* ---------------------------------------------------------------- graded slab (decision 28) */
+/* The box is the whole slab; it's a little wider than a bare card so the card inside stays a good size. */
+.cs[data-slab] .cs-box { aspect-ratio: var(--slab-aspect); }
+.cs--md[data-slab] { --cs-w: min(300px, 80vw); }
+.cs--lg[data-slab] { --cs-w: min(400px, 88vw); }
+
+/* CSS fallback slab: the same parts as the 3D one, still. Colours are the slab's own materials. */
+.cs-slab {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.4% / 2.7%;
+}
+.cs-slab-insert {
+  position: absolute;
+  inset: 1.4% 2.2%;
+  border-radius: 3% / 1.9%;
+  background: linear-gradient(170deg, #cdd0d4, #b8bbc0);
+}
+.cs-slab-card {
+  position: absolute;
+  border-radius: 5cqw;
+  box-shadow: 0 0 0 0.6cqw #8e9298;
+}
+.cs-slab-shell {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 0.9cqw rgba(255, 255, 255, 0.12),
+    0 calc(var(--cs-w) * 0.05) calc(var(--cs-w) * 0.12) calc(var(--cs-w) * -0.04) var(--cs-drop);
+}
+.cs-slab-label {
+  position: absolute;
+  display: block;
+}
+/* entrance (CSS version): the case fades and settles in once the card is there */
+.cs-slab[data-play='full'] .cs-slab-insert,
+.cs-slab[data-play='full'] .cs-slab-label,
+.cs-slab[data-play='full'] .cs-slab-shell {
+  animation: cs-slab-in 700ms var(--ease-out) both;
+}
+.cs-slab[data-play='full'] .cs-slab-label { animation-delay: 150ms; }
+.cs-slab[data-play='full'] .cs-slab-shell { animation-delay: 300ms; }
+.cs-slab[data-play='short'] .cs-slab-shell { animation: cs-slab-in 300ms var(--ease-out) both; }
+@keyframes cs-slab-in {
+  from { opacity: 0; transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-slab * { animation: none !important; }
+}

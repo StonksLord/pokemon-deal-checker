@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Deal Checker icon: a card in a sleeve, brass on warm graphite (tokens: --n0 / --accent) -->
+  <rect width="64" height="64" rx="14" fill="#1c1b19"/>
+  <rect x="19" y="11" width="28" height="40" rx="3.5" fill="none" stroke="#5a5650" stroke-width="2.5" transform="rotate(-8 33 31)"/>
+  <rect x="17" y="13" width="28" height="40" rx="3.5" fill="#1c1b19" stroke="#d6b46a" stroke-width="3"/>
+  <path d="M24 33.5l5 5 10-11" fill="none" stroke="#d6b46a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,22 @@
+# Verdict cutoffs and confidence rules (SPEC §7, PLAN decisions 18 and 19).
+# These are starting guesses: tune them with real listings.
+# Deal % = (market price - total cost) / market price x 100.
+
+[cutoffs]
+# deal_pct >= suspicious_min                    -> suspiciously cheap
+# good_min <= deal_pct < suspicious_min           -> good deal
+# overpriced_max < deal_pct < good_min            -> fair
+# deal_pct <= overpriced_max                      -> overpriced
+suspicious_min = "40"
+good_min = "10"
+overpriced_max = "-10"
+
+[freshness]
+# Price age, measured from the source's own "updated" timestamp.
+high_max_hours = 48        # older than this -> at most medium confidence
+medium_max_days = 7        # older than this -> low confidence
+unpriceable_after_days = 30  # older than this -> "I can't price this one"
+
+[volume]
+# Graded: fewer sales than this per week -> low confidence.
+min_weekly_sales = "1"

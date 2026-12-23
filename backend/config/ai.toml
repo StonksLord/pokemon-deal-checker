@@ -1,0 +1,18 @@
+# AI settings (PLAN decisions 1-2). Prices checked on developers.openai.com on 2026-12-23;
+# re-check before changing the model.
+[model]
+name = "gpt-6-luna"
+# gpt-6-luna supports none|low|medium(default)|high|xhigh|max. "low" keeps reasoning tokens
+# (billed as output) small; raise it only if the evaluation shows extraction mistakes.
+extract_effort = "low"
+explain_effort = "low"
+max_output_tokens = 2000
+
+[pricing_usd_per_million]  # gpt-6-luna, Standard, short context
+input = "0.10"
+cached_input = "0.01"
+output = "0.50"
+
+[budget]
+# Hard stop for the whole app per UTC day (about US$4.50/month at most).
+daily_usd = "0.15"

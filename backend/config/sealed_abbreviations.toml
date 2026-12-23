@@ -1,0 +1,7 @@
+# Sealed product shorthand -> words used in TCGplayer product names (as returned by PPT).
+# Expanded before searching, because PPT matches on product names.
+[abbreviations]
+ETB = "Elite Trainer Box"
+BB = "Booster Box"
+UPC = "Ultra Premium Collection"
+SPC = "Super Premium Collection"

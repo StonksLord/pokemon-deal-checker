@@ -1,0 +1,122 @@
+/* Design preview page only (/preview). Quiet gallery chrome on the v2 tokens; adds none of its own. */
+.pv-solo {
+  min-height: 100svh;
+}
+/* result-only states: give the result the column width it gets in the app */
+.pv-solo > .rv {
+  max-width: calc(var(--s16) * 9);
+  margin-inline: auto;
+  padding: var(--s8) var(--gutter) var(--s16);
+}
+
+.pv-gallery {
+  max-width: calc(var(--s16) * 19);
+  margin: 0 auto;
+  padding: var(--s8) var(--gutter) var(--s16);
+  color: var(--fg);
+  font-family: var(--font);
+}
+
+.pv-header h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.pv-banner {
+  margin: var(--s1) 0 var(--s6);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.pv-header nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--s16) * 3.5), 1fr));
+  gap: var(--s3) var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+.pv-index-group h2 {
+  margin: 0 0 var(--s1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+.pv-index-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-index-group li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  font-size: var(--text-sm);
+}
+
+.pv-index-group a {
+  color: var(--fg);
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--line-strong);
+}
+
+.pv-solo-link {
+  font-size: var(--text-xs);
+  color: var(--fg-muted) !important;
+}
+
+.pv-section {
+  margin-top: var(--s10);
+  scroll-margin-top: var(--s4);
+}
+
+.pv-section > h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pv-section > h2 code {
+  font-family: var(--font-mono);
+}
+
+.pv-section > h2 span {
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.pv-frame {
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.pv-sm-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  padding: var(--s4);
+}
+
+/* flow-reveal only: cap the 3D card's looping CSS (loader shimmer, CSS-card float) at one run, so motion
+   capture sees finite playback. The reveal under review is unaffected. */
+.pv-finite .cs,
+.pv-finite .cs * {
+  animation-iteration-count: 1 !important;
+  animation-duration: 1ms !important; /* the card's loader is excluded from the reveal review */
+}
+
+/* decision 27: many shells on the gallery page; their phone tab bars sit inline instead of stacking */
+.pv-gallery .dc-nav {
+  position: static;
+}

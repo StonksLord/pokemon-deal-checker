@@ -1,0 +1,51 @@
+.env
+.env.*
+!.env.example
+# Frontend env files hold only public config (no secrets); keep the dev one tracked.
+!frontend/.env.development
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+coverage/
+*.log
+*.sqlite3
+*.db
+*.db-journal
+.DS_Store
+uploads/
+# the database folder itself is kept (fresh clones need it), its contents aren't
+backend/data/*
+!backend/data/.gitkeep
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Third-party docs kept locally only (copyrighted)
+docs/PriceCharting*.pdf
+
+# Listing screenshots show sellers' names/photos: keep them local only
+eval/screenshots/*
+!eval/screenshots/.gitkeep
+
+# Eval reports include listing text; regenerate locally
+eval/results/
+
+# Claude Code: agent worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json
+
+# Impeccable design tool: motion-review frames and screenshots are regenerated, not kept
+.impeccable/review/
+
+# Owner-supplied reference photos (not ours to redistribute)
+docs/reference/
+# PSA logo supplied by the owner for the slab label (decision 28); PSA artwork, kept out of git
+frontend/public/slab/psa-logo.png
+# Card backs supplied by the owner (Pokémon artwork), kept out of git; a drawn back stands in without them
+frontend/public/card-backs/

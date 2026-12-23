@@ -1,0 +1,281 @@
+/* Legacy Stage 2 styles, scoped to the /test form root (.legacy). New UI: tokens.css + base.css + component CSS. */
+.legacy * {
+  box-sizing: border-box;
+}
+.legacy {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+.legacy {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: max(var(--s4), env(safe-area-inset-top)) max(var(--s4), env(safe-area-inset-right))
+    max(var(--s4), env(safe-area-inset-bottom)) max(var(--s4), env(safe-area-inset-left));
+}
+.legacy h1 {
+  font-size: var(--text-xl);
+}
+.legacy .muted {
+  color: var(--muted);
+}
+.legacy form {
+  display: grid;
+  gap: var(--s3);
+}
+.legacy label {
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--text-sm);
+}
+.legacy input, .legacy select, .legacy button {
+  min-height: var(--tap); 
+  font-size: var(--text-md);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+}
+.legacy button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.legacy .error {
+  border: 1px solid currentColor;
+  padding: var(--s3);
+  border-radius: var(--radius-sm);
+}
+.legacy .result {
+  margin-top: var(--s5);
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+@media (min-width: 640px) {
+  .legacy .result {
+      grid-template-columns: 240px 1fr;
+  }
+}
+.legacy .card-img {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 63 / 88;
+  border-radius: var(--radius);
+}
+.legacy .placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s2);
+  text-align: center;
+  padding: var(--s3);
+  border: 2px dashed var(--border);
+}
+.legacy .verdict {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.legacy .pct {
+  font-weight: 400;
+}
+.legacy dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s2) var(--s3);
+}
+.legacy dt {
+  font-weight: 600;
+}
+.legacy dd {
+  margin: 0;
+}
+.legacy .notes {
+  padding-left: 18px;
+  color: var(--muted);
+}
+.legacy .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.legacy .search-row {
+  display: flex;
+  gap: var(--s2);
+}
+.legacy .search-row input {
+  flex: 1;
+  min-width: 0;
+}
+.legacy .candidates {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--s3);
+}
+.legacy .candidates button {
+  width: 100%;
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s2);
+  font-weight: 400;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.legacy .candidates img, .legacy .selected-card img {
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  object-fit: contain;
+}
+.legacy .placeholder.mini {
+  aspect-ratio: 63 / 88;
+  font-size: var(--text-xs);
+}
+.legacy .selected-card {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: var(--s3);
+  align-items: start;
+}
+.legacy .selected-card button {
+  margin-top: var(--s2);
+}
+.legacy .field {
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--text-sm);
+}
+.legacy .sealed-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.legacy .sealed-list button {
+  width: 100%;
+  display: grid;
+  gap: var(--s1);
+  text-align: left;
+  font-weight: 400;
+}
+.legacy .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.legacy .small {
+  font-size: var(--text-sm);
+}
+.legacy .chat-layout {
+  display: grid;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+@media (min-width: 900px) {
+  .legacy .chat-layout {
+      grid-template-columns: 260px 1fr;
+      gap: var(--s4);
+  }
+  .legacy .history details > summary {
+      pointer-events: none;
+  }
+}
+.legacy .history {
+  padding: max(var(--s3), env(safe-area-inset-top)) var(--s4) 0;
+}
+.legacy .history ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.legacy .history li button {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  font-weight: 400;
+}
+.legacy .history summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.legacy .chat {
+  max-width: 760px;
+  width: 100%;
+}
+.legacy .messages {
+  display: grid;
+  gap: var(--s3);
+}
+.legacy .bubble {
+  padding: var(--s3) var(--s3);
+  border-radius: var(--radius);
+  max-width: 85%;
+  white-space: pre-wrap;
+  border: 1px solid var(--border);
+}
+.legacy .bubble.user {
+  justify-self: end;
+  background: var(--surface);
+}
+.legacy .bubble.assistant {
+  justify-self: start;
+}
+.legacy .bubble.error {
+  border-style: dashed;
+}
+.legacy .answer {
+  margin-top: var(--s3);
+  display: grid;
+  gap: var(--s3);
+}
+.legacy .composer {
+  margin-top: var(--s4);
+  display: grid;
+  gap: var(--s2);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.legacy textarea {
+  font: inherit;
+  font-size: var(--text-md);
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+  resize: vertical;
+}
+.legacy .explanation {
+  font-size: var(--text-lg);
+}
+.legacy button.link {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  min-height: var(--tap);
+}
+.legacy .verdict .rv-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.legacy .verdict.good_deal { color: var(--good); }
+.legacy .verdict.suspiciously_cheap { color: var(--suspicious); }
+.legacy .verdict.overpriced { color: var(--overpriced); }
+.legacy .verdict .pct { color: var(--fg-muted); }

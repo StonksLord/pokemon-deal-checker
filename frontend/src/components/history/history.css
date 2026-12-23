@@ -1,0 +1,54 @@
+/* Decision 27: History page. One reading column at the app's measure, on the shared --pad edge. */
+.dc-historypage {
+  max-width: calc(var(--measure) + var(--pad) * 2);
+  padding: var(--s12) var(--pad) var(--s16);
+}
+@media (min-width: 1024px) {
+  .dc-historypage {
+    padding-top: var(--s16);
+  }
+}
+.dc-historypage-title {
+  margin-bottom: var(--s8) !important;
+}
+.dc-historypage .dc-recent {
+  margin: 0 0 var(--s10);
+}
+.dc-historypage .dc-history {
+  padding: 0;
+}
+.dc-historypage-empty {
+  display: grid;
+  gap: var(--s2);
+}
+.dc-historypage-error {
+  margin-bottom: var(--s6) !important;
+  color: var(--overpriced);
+  font-weight: 500;
+}
+.dc-historypage .dc-usage {
+  margin-top: var(--s12);
+  padding: var(--s4) 0 0;
+  border-top: 1px solid var(--line);
+}
+/* the list has the page's width here, not the old rail's: bigger thumbnails, verdict and price on one line */
+.dc-historypage .dc-history-item {
+  grid-template-columns: var(--s12) minmax(0, 1fr);
+  column-gap: var(--s4);
+  padding-block: var(--s3);
+}
+.dc-historypage .dc-history-title {
+  font-size: var(--text-md);
+}
+.dc-historypage .dc-history-item .dc-history-meta {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--s1) var(--s4);
+  margin-top: 2px;
+}
+.dc-historypage .dc-history-list + .dc-history-day,
+.dc-historypage .dc-history-day + .dc-history-day {
+  margin-top: var(--s8);
+}

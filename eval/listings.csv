@@ -1,0 +1,4 @@
+id,source,listing_text,expected_product_type,expected_card_code_or_product,expected_language,expected_condition_or_grade,expected_price,expected_currency,expected_shipping,expected_quantity,expected_behaviour,notes
+EXAMPLE-1,made-up example (delete me),"zard ex 151 NM RM130 nego",raw,MEW EN 199/165,en,NM,130,MYR,,1,ask which Charizard ex if several match,EXAMPLE ONLY - not a real listing
+EXAMPLE-2,made-up example (delete me),"PSA 10 greninja SIR chaos rising $1500",graded,CRI EN 116/086,en,PSA 10,1500,unclear,,1,ask AUD or USD because of bare $,EXAMPLE ONLY - not a real listing
+EXAMPLE-3,made-up example (delete me),"selling my binder: 3 charizards + 2 pikachus, 800 for all",unknown,,,,800,MYR,,,refuse: bundle of different items,EXAMPLE ONLY - not a real listing
