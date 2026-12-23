@@ -1,6 +1,7 @@
 """App settings from environment / backend/.env. Secrets are SecretStr so they never print."""
 
 from functools import lru_cache
+from typing import Literal
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -15,6 +16,10 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{BACKEND_DIR / 'data' / 'app.db'}"
     pokemonpricetracker_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
+
+    # Decision 29: what a bare "$" means. The owner's listings are mostly Australian, so AUD; shown in the chat
+    # as an answered question that can be changed. Empty = always ask.
+    bare_dollar_currency: Literal["AUD", "MYR", ""] = "AUD"
 
     # Comma-separated list of frontend origins allowed by CORS.
     cors_origins: str = "http://localhost:5173"

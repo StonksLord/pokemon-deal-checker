@@ -31,7 +31,7 @@ from app.providers.frankfurter import FrankfurterClient
 from app.providers.ppt import PPTClient
 from app.providers.tcgdex import TCGdexClient
 from app.services import card_search
-from app.services.chat import card_candidates, currency_from_marker, log_usage, state_from_extraction
+from app.services.chat import card_candidates, currency_from_marker, deal_currency, log_usage, state_from_extraction
 from app.services.price_check import Deps
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,21 +86,25 @@ def main() -> None:
 
         # behaviour (refusals)
         got["behaviour"] = ("refuse: bundle" if x.is_bundle_of_different_items else
-                            "refuse: not pokemon" if not x.is_pokemon_tcg_listing else "check")
+                            "refuse: not pokemon" if not x.is_pokemon_tcg_listing else
+                            "refuse: other language" if st["language_other"] else "check")
         eb = norm(r["expected_behaviour"]).lower()
         exp["behaviour"] = ("refuse: bundle" if "bundle" in eb else "refuse: not pokemon" if "not pokemon" in eb
-                            else "check")
+                            else "refuse: other language" if "other language" in eb else "check")
         refused = exp["behaviour"] != "check"
 
         got["product_type"], exp["product_type"] = st["product_type"] or "unknown", norm(r["expected_product_type"])
-        got["language"], exp["language"] = st["language"] or "unknown", norm(r["expected_language"]) or "unknown"
+        got["language"] = "other" if st["language_other"] else st["language"] or "unknown"
+        exp["language"] = norm(r["expected_language"]) or "unknown"
         if st["product_type"] == "graded":
             got["condition_or_grade"] = f"{st['grading_company'] or '?'} {st['grade'] or '?'}"
         else:
             got["condition_or_grade"] = st["condition"] or "unknown"
         exp["condition_or_grade"] = norm(r["expected_condition_or_grade"]) or "unknown"
         got["price"], exp["price"] = st["asking_price"] or "", norm(r["expected_price"])
-        c = currency_from_marker(x.currency_as_written)
+        # the same rule the chat uses (decision 29: bare $ -> the owner's default)
+        c, _assumed = deal_currency(x.currency_as_written, s.bare_dollar_currency)
+        c = c or currency_from_marker(x.currency_as_written)
         got["currency"] = c if c in ("MYR", "AUD", "USD") else "unclear"
         exp["currency"] = norm(r["expected_currency"]) or "unclear"
         got["shipping"] = st["shipping"] if st["shipping"] != "0" or x.shipping_cost else ""
@@ -111,8 +115,11 @@ def main() -> None:
         code = norm(r["expected_card_code_or_product"])
         if exp["product_type"] in ("raw", "graded") and code and not refused:
             lang = exp["language"] if exp["language"] in ("en", "ja") else "en"
-            truth = card_search.search_cards(d, lang, code)
-            truth_id = truth.candidates[0].tcgdex_id if len(truth.candidates) == 1 else None
+            if code.startswith("tcgdex:"):  # exact card ID, for codes the app's lookup can't resolve yet
+                truth_id = code.removeprefix("tcgdex:").strip()
+            else:
+                truth = card_search.search_cards(d, lang, code)
+                truth_id = truth.candidates[0].tcgdex_id if len(truth.candidates) == 1 else None
             st["language"] = st["language"] or lang  # the chat would ask; assume the right answer here
             res = card_candidates(d, st)
             ids = [c.tcgdex_id for c in res.candidates] if res else []

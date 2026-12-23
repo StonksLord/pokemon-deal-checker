@@ -91,15 +91,42 @@ def test_explain_failure_still_gives_result(make_deps, session):
     assert last(out)["payload"]["explanation"]["written_by_ai"] is False
 
 
-def test_bare_dollar_asks_currency_then_prices(make_deps, session):
+def test_bare_dollar_reads_as_aud_and_can_be_changed(make_deps, session):
+    # Decision 29: a bare "$" uses the owner's default (AUD), shown as an answered question
     ai = FakeAI(reading(**(GRENINJA | {"currency_as_written": "$", "asking_price": "120"})))
     d, c, out = run(make_deps, session, ai)
-    assert out["pending"]["field"] == "currency"
-    assert "\u201c$\u201d" in out["pending"]["question"]  # typographic quotes (F24)
-    assert [o["value"] for o in out["pending"]["options"]] == ["MYR", "AUD"]
-    chat.answer(d, ai, c, "AUD")
-    out = chat.check_out(session, c)
     assert out["status"] == "priced" and last(out)["payload"]["currency"] == "AUD"
+    q = next(m for m in out["messages"] if m["kind"] == "question")
+    assert q["text"] == "The listing says \u201c$\u201d. Reading it as AUD."  # typographic quotes (F24)
+    assert q["payload"]["field"] == "currency"
+    # Change re-asks properly instead of applying the default again
+    chat.change_answer(d, ai, c, "currency")
+    out = chat.check_out(session, c)
+    assert out["pending"]["field"] == "currency" and "Which currency is it?" in out["pending"]["question"]
+    assert [o["value"] for o in out["pending"]["options"]] == ["MYR", "AUD"]
+    chat.answer(d, ai, c, "MYR")
+    out = chat.check_out(session, c)
+    assert out["status"] == "priced" and last(out)["payload"]["currency"] == "MYR"
+
+
+def test_bare_dollar_asks_when_no_default_is_set(make_deps, session):
+    from dataclasses import replace
+
+    from app.config import Settings
+    d = replace(make_deps(), settings=Settings(_env_file=None, bare_dollar_currency=""))
+    ai = FakeAI(reading(**(GRENINJA | {"currency_as_written": "$", "asking_price": "120"})))
+    c = chat.start_check(d, ai, "listing")
+    out = chat.check_out(session, c)
+    assert out["pending"]["field"] == "currency" and "\u201c$\u201d" in out["pending"]["question"]
+
+
+def test_other_language_cards_stop_clearly_before_any_lookup(make_deps, session, net):
+    # owner: a Thai card must be handled, not mispriced as the English one
+    ai = FakeAI(reading(**(GRENINJA | {"language": "other"})))
+    _, _, out = run(make_deps, session, ai, "RGB MEW RED 30th Aniversary (Thai) $1,000")
+    assert out["status"] == "unpriceable" and out["pending"] is None
+    assert "other than English or Japanese" in last(out)["text"]
+    assert not [r for r in net.calls if "tcgdex" in str(r.url) or "pokemonpricetracker" in str(r.url)]
 
 
 def test_usd_is_stated_as_unsupported(make_deps, session):
@@ -241,7 +268,7 @@ def test_api_endpoints(make_deps):
     from app.api.checks import get_ai
     from app.api.price_check import get_deps
     from app.main import app
-    ai = FakeAI(reading(**(GRENINJA | {"currency_as_written": "$"})))
+    ai = FakeAI(reading(**(GRENINJA | {"currency_as_written": None})))  # no currency written: asks
     app.dependency_overrides[get_deps] = lambda: make_deps()
     app.dependency_overrides[get_ai] = lambda: ai
     try:
@@ -331,7 +358,7 @@ def test_card_not_in_list_can_be_typed_as_a_code(make_deps, session, net):
 
 def test_change_an_earlier_answer_reasks_it(make_deps, session):
     # F8: picked the wrong currency; change it without starting over
-    ai = FakeAI(reading(**(GRENINJA | {"currency_as_written": "$", "asking_price": "120"})))
+    ai = FakeAI(reading(**(GRENINJA | {"currency_as_written": None, "asking_price": "120"})))
     d, c, out = run(make_deps, session, ai)
     chat.answer(d, ai, c, "MYR")
     assert chat.check_out(session, c)["status"] == "priced"

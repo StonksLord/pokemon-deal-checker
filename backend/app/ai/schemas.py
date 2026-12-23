@@ -33,7 +33,7 @@ class ExtractedDeal(Strict):
     rarity: str | None = Field(description="Rarity or its abbreviation as written, e.g. 'SIR', 'IR', 'SAR'. Null if not stated.")
     language: Literal["en", "ja", "other", "unknown"] = Field(
         description="Card language if stated or clearly implied ('JP', 'Japanese' -> ja; 'EN', 'English' -> en). "
-        "Otherwise unknown.")
+        "Any other card language (Thai, Korean, Chinese, Indonesian, German...) -> other. Otherwise unknown.")
     variant: str | None = Field(description="Finish/printing if stated: holo, reverse holo, full art, 1st edition... Null if not.")
     condition: Literal["NM", "LP", "MP", "HP", "DMG", "unknown"] = Field(
         description="Raw card condition if stated ('mint', 'near mint' -> NM; 'light play' -> LP). Otherwise unknown.")

@@ -95,6 +95,20 @@ def currency_from_marker(marker: str | None) -> str | None:
     return None
 
 
+BARE_DOLLAR = {"$", "DOLLAR", "DOLLARS"}
+
+
+def deal_currency(marker: str | None, bare_dollar_default: str) -> tuple[str | None, bool]:
+    """(currency, assumed). Written markers decide (RM -> MYR, A$ -> AUD). A bare "$" uses the owner's
+    default (decision 29) and is flagged as assumed; anything else unclear -> (None, False): ask."""
+    c = currency_from_marker(marker)
+    if c in ("MYR", "AUD"):
+        return c, False
+    if c is None and marker and marker.strip().upper() in BARE_DOLLAR and bare_dollar_default in ("MYR", "AUD"):
+        return bare_dollar_default, True
+    return None, False
+
+
 def state_from_extraction(x: ExtractedDeal) -> dict:
     """Copy only validated values from the model's reading into the conversation state."""
     number, total = None, None
@@ -259,7 +273,9 @@ def _advance(d: Deps, check: DealCheck, st: dict, ai: AiClient | None, defer_exp
             {"value": "raw", "label": "Raw card"}, {"value": "graded", "label": "Graded card"},
             {"value": "sealed", "label": "Sealed product"}])
     if st.get("language_other"):
-        return _finish(d, check, "unpriceable", "I can only check English and Japanese items for now.")
+        return _finish(d, check, "unpriceable",
+                       "This looks like a card in a language other than English or Japanese (for example Thai "
+                       "or Korean). I can only price English and Japanese cards for now, so I can't price this one.")
     if not st.get("language"):
         return _ask(d, check, "language", "Is it English or Japanese?", [
             {"value": "en", "label": "English"}, {"value": "ja", "label": "Japanese"}])
@@ -284,8 +300,20 @@ def _advance(d: Deps, check: DealCheck, st: dict, ai: AiClient | None, defer_exp
             return _finish(d, check, "unpriceable",
                            "This listing is in US dollars. I can only check deals in MYR or AUD for now.")
         marker = st.get("currency_marker")
-        q = (f"The listing says \u201c{marker}\u201d. Which currency is it?" if marker else "Which currency is the price in?")
-        return _ask(d, check, "currency", q, [{"value": "MYR", "label": "MYR (RM)"}, {"value": "AUD", "label": "AUD (A$)"}])
+        options = [{"value": "MYR", "label": "MYR (RM)"}, {"value": "AUD", "label": "AUD (A$)"}]
+        default, assumed = deal_currency(marker, d.settings.bare_dollar_currency)
+        if assumed and not st.get("currency_default_declined"):
+            # Decision 29: bare "$" reads as the owner's default. Shown as an answered question, so the
+            # usual Change button re-asks it (and the default isn't applied again).
+            q = {"field": "currency", "question": f"The listing says \u201c{marker}\u201d. Reading it as {default}.",
+                 "options": options, "allow_text": False}
+            _msg(d, check, "assistant", "question", q["question"], q)
+            _msg(d, check, "user", "text", next(o["label"] for o in options if o["value"] == default))
+            st["currency"] = default
+        else:
+            q = (f"The listing says \u201c{marker}\u201d. Which currency is it?" if marker
+                 else "Which currency is the price in?")
+            return _ask(d, check, "currency", q, options)
     if st.get("quantity", 1) > 1 and not st.get("price_basis"):
         return _ask(d, check, "price_basis", f"Is {st['asking_price']} the price for each one, or for all "
                     f"{st['quantity']} together?", [{"value": "each", "label": "Each"},
@@ -498,6 +526,8 @@ def change_answer(d: Deps, ai: AiClient | None, check: DealCheck, field: str,
     st = json.loads(check.state_json)
     for f in [field, *CHANGE_CLEARS[field]]:
         st.pop(f, None)
+    if field == "currency":  # don't re-apply the bare-$ default (decision 29): ask properly this time
+        st["currency_default_declined"] = True
     if field == "lookup_text":  # a typed card code: re-ask which card instead
         st.pop("tcgdex_id", None)
     check.state_json = json.dumps(st)

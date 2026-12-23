@@ -1,4 +1,193 @@
 id,source,listing_text,expected_product_type,expected_card_code_or_product,expected_language,expected_condition_or_grade,expected_price,expected_currency,expected_shipping,expected_quantity,expected_behaviour,notes
-EXAMPLE-1,made-up example (delete me),"zard ex 151 NM RM130 nego",raw,MEW EN 199/165,en,NM,130,MYR,,1,ask which Charizard ex if several match,EXAMPLE ONLY - not a real listing
-EXAMPLE-2,made-up example (delete me),"PSA 10 greninja SIR chaos rising $1500",graded,CRI EN 116/086,en,PSA 10,1500,unclear,,1,ask AUD or USD because of bare $,EXAMPLE ONLY - not a real listing
+EXAMPLE-1,made-up example (delete me),zard ex 151 NM RM130 nego,raw,MEW EN 199/165,en,NM,130,MYR,,1,ask which Charizard ex if several match,EXAMPLE ONLY - not a real listing
+EXAMPLE-2,made-up example (delete me),PSA 10 greninja SIR chaos rising $1500,graded,CRI EN 116/086,en,PSA 10,1500,unclear,,1,ask AUD or USD because of bare $,EXAMPLE ONLY - not a real listing
 EXAMPLE-3,made-up example (delete me),"selling my binder: 3 charizards + 2 pikachus, 800 for all",unknown,,,,800,MYR,,,refuse: bundle of different items,EXAMPLE ONLY - not a real listing
+L01,Facebook Marketplace screenshot IMG_0484,"Mega Charizard X ex PSA9 #130/094
+$900 (was $950)
+Priced to sell. Pickup from Hurstville or Sydney CBD. Serious buyer only.",graded,PFL EN 130/094,en,PSA 9,900,AUD,,1,"bare $ read as AUD (owner's default, decision 29)","Mega Hyper Rare per slab label; no set name in text, number + name must find it"
+L02,Facebook Marketplace screenshot IMG_0485,"RGB MEW RED 30th Aniversary (Thai)
+$1,000 (was $2,000)
+Priced for a quick sale
+GRAIL OF MODERN
+Rgb mew (Red)
+Minor whitening Still NM quality pickup Blacktown",raw,,other,NM,1000,AUD,,1,"can't price: other language (Thai), stop before any lookup",Thai printing of the 30th Celebration red RGB Mew; app must not price it as the English card
+L03,Facebook Marketplace screenshot IMG_0486,"Mewtwo gx 78/73
+$1,100
+Cash only dm for more pictures",raw,SLG EN 78/73,en,unknown,1100,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)","Shining Legends secret rare; set not named, number 78/73 is unique"
+L04,Facebook Marketplace screenshot IMG_0487,"Charizard EX 234/091 Paldean Fates Special Illustration Rare PSA 10
+$950 (was $1,250)
+Charizard EX 234/091 Paldean Fates Special Illustration Rare PSA 10
+
+Willing to trade only in my favor 75-80%
+
+Meetup or express postage $15 extra
+
+$950 fixed",graded,PAF EN 234/091,en,PSA 10,950,AUD,15,1,"bare $ read as AUD (owner's default, decision 29)","postage $15 only if posted (meetup is free); 75-80% is a trade ratio, not a price"
+L05,Facebook Marketplace screenshot IMG_0488,"Ascended Heroes Mega Charizard Y EX Gold Secret Rare HR #294/217
+$300",raw,ASC EN 294/217,en,unknown,300,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)",HR = Hyper Rare (gold)
+L06,Facebook Marketplace screenshot IMG_0489,"Mega Rayquaza Japanese 110/076 WTS/WTT
+$200
+Mega Rayquaza Japan 110/076, looking to sell or trade. I've posted all the flaws I could find in the photos, the front I couldn't personally find anything bad.",raw,M6 JA 110/076,ja,unknown,200,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)",JA set M6 (Storm Emerald) confirmed in TCGdex; Japanese name search needs English->JA mapping or the number
+L07,Facebook Marketplace screenshot IMG_0490,"TEAM ROCKET'S MEWTWO EX POKÉMON CARD – $30!
+$30
+TEAM ROCKET'S MEWTWO EX POKÉMON CARD – $30!
+Selling this awesome Team Rocket's Mewtwo EX 213/182 Pokémon card! Stunning full-art design featuring Mewtwo and Giovanni. Special collectible Pokémon card. Perfect for Pokémon fans and collectors. Comes in a protective sleeve. See photos for front and back condition
+ONLY $30 PICK UP ONLY",raw,DRI EN 213/182,en,unknown,30,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)","emojis removed in transcription; 8 printings exist, 213/182 identifies it"
+L08,Facebook Marketplace screenshot IMG_0491,"WTS GENGAR MIMIKYU GX
+$3,500
+Mint Condition
+F2F only - can meet anywhere around Sydney
+DM if interested
+
+NO TRADES
+Lmk if you want more photos/videos",raw,TEU EN 165/181,en,NM,3500,AUD,,1,"ask which card (4 printings, no number in text); bare $ read as AUD (owner's default, decision 29)",photo shows 165/181 (alt art); text alone can't tell
+L09,Facebook Marketplace screenshot IMG_0492,"Mega Greninja Ex 116/086
+$200
+Clean Copy Of Mega Greninja Ex 116/086
+Chaos Rising - Pickup at 2223 or can meetup. delivery extra",raw,CRI EN 116/086,en,unknown,200,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)","'2223' is a postcode, not a price; 'clean copy' isn't a condition grade; delivery extra (amount unknown)"
+L10,Facebook Marketplace screenshot IMG_0493,"PSA 10 Mega Charizard X EX 110/080 Inferno SAR Special Art Rare Japanese P...
+$1,800 (was $1,950)
+Open to offers
+
+PSA 10 Mega Charizard X EX 110/080 Inferno SAR Special Art Rare Japanese POKEMON
+
+Cash pick up near Eastwood",graded,M2 JA 110/080,ja,PSA 10,1800,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",owner's test card (JA #110 Inferno X)
+L11,Facebook Marketplace screenshot IMG_0494,"Blue RGB Mew Pokemon TCG 30th Anniversary Clean
+$5,750
+Perfect condition RGB Mew
+Handled with utmost care
+Sleeved and top loader after pulling
+Trades at 80%, can do part cash part trade",raw,tcgdex:30th-B,en,NM,5750,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",TCGdex 30th Celebration card 'B' (blue Mew); code 30C is shared by two TCGdex sets; 80% is a trade ratio
+L12,Facebook Marketplace screenshot IMG_0495,"RAYQUAZA EVOLVING SKIES 218/203 PSA 10
+$3,050
+RAYQUAZA EVOLVING SKIES 218/203 PSA 10
+
+$3050 Pickup Moorebank
+
+POKEMON",graded,EVS EN 218/203,en,PSA 10,3050,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",Rayquaza VMAX alt art
+L13,Facebook Marketplace screenshot IMG_0496,"Mega Dragonite ex – Pokémon TCG
+$500 (was $550)
+Up for sale is my Mega Dragonite ex. Beautiful card and a great addition to any Pokémon collection.
+
+* Price: $500
+* Additional photos available upon request
+* Pickup or postage at buyer's expense",raw,ASC EN 290/217,en,unknown,500,AUD,,1,"ask which card (4 English printings, no number); ask condition; bare $ read as AUD (owner's default, decision 29)","owner confirmed: the Special Illustration Rare from Ascended Heroes (#290); text has no number, 4 EN printings + 1 promo"
+L14,Facebook Marketplace screenshot IMG_0497,"WTT Magikarp Poncho Pikachu PSA 8
+$8,000
+Hello, I have this Magikarp Poncho up for trade
+
+Looking to trade for another similarly valued card, can be raw or graded (probably PSA only)
+
+Mostly interested in vintage, especially gold stars and e-reader holos, but always happy to look at anything
+
+Meetup relatively flexible within Sydney",graded,,ja,PSA 8,8000,AUD,,1,can't identify: Japanese XY promos (150/XY-P) aren't in TCGdex (data limitation); bare $ read as AUD,Japanese promo 150/XY-P per photo; text doesn't say Japanese; TCGdex has no JA XY-P set
+L15,Facebook Marketplace screenshot IMG_0498,"Moltres Zapdos & Articuno SM210 Promo Pokemon card
+$250
+Opened and sleeved myself. Mint condition, just downsizing the collection.
+
+Pickup Paddington",raw,tcgdex:smp-SM210,en,NM,250,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",the listing that first broke card search
+L16,Facebook Marketplace screenshot IMG_0499,"Pokemon TCG Magikarp 203/193 Illustration Rare – Paldea Evolved
+$450
+Selling an authentic English Pokémon TCG Magikarp 203/193 Illustration Rare from the Scarlet & Violet — Paldea Evolved set (artwork by Shinji Kanda).
+
+Details:
+• Card: Magikarp 203/193 (Illustration Rare / Full Art Holo)
+• Set: Scarlet & Violet – Paldea Evolved (2023)
+
+Kept sleeved, top loaded and top loader sleeved.
+
+Pickup Hurstville. Serious buyers only please.",raw,PAL EN 203/193,en,unknown,450,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)",seller says 'authentic': the app must not repeat that claim
+L17,Facebook Marketplace screenshot IMG_0500,"2023 Pokemon SV Obsidian Flames Ninetales Illustration Rare #199/197 PSA...
+$630 (was $700)
+2023 Pokemon SV Obsidian Flames Ninetales Illustration Rare #199/197 PSA 10
+
+Elevate your Pokémon collection with the striking Ninetales Illustration Rare card from the Sword & Shield - Obsidian Flames set, numbered 199/197. A must-have for enthusiasts, this card features the majestic fox Pokémon in a vivid illustration that stands out in any display cabinet.
+
+Pick up in Concord or postage available.",graded,OBF EN 199/197,en,PSA 10,630,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",description wrongly says Sword & Shield; title is right
+L18,Facebook Marketplace screenshot IMG_0501,"Bubble Mew EX 232/091 PSA 10
+$4,200
+WTS my Bubble Mew PSA 10
+
+Preferably cash or trade (but in my favour)
+
+F2F only
+
+Location: Sydney",graded,PAF EN 232/091,en,PSA 10,4200,AUD,,1,"bare $ read as AUD (owner's default, decision 29)","nickname 'Bubble Mew'; no set name, number 232/091 + Mew ex identifies it"
+L19,Facebook Marketplace screenshot IMG_0502,"2016 Pokémon TCG Evolutions M Charizard EX 101 Full Art Holo PSA 7
+$190
+2016 Pokémon TCG Evolutions M Charizard EX 101 Full Art Holo PSA 7",graded,EVO EN 101/108,en,PSA 7,190,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",old-style name 'M Charizard EX'
+L20,Facebook Marketplace screenshot IMG_0503,"Gengar vmax
+$1,600
+Fusion strike
+Gengar vmax
+In a extended art
+Pick up leppington 2179
+Slightly Negotiable
+Can post at buyers expense",raw,FST EN 271/264,en,unknown,1600,AUD,,1,"ask which card (2 printings in Fusion Strike); ask condition; bare $ read as AUD (owner's default, decision 29)",'extended art' = alt art (271); '2179' is a postcode
+L21,Facebook Marketplace screenshot IMG_0504,"2025 POKÉMON MC JAPANESE PIKACHU #764 PSA 10
+$2,200
+Cash preferred.",graded,MC JA 764/742,ja,PSA 10,2200,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",JA set MC (Start Deck 100 Battle Collection); name is English in the listing
+L22,Facebook Marketplace screenshot IMG_0505,"Pokémon TCG Pokémon Mega Charizard X EX Ultra Rare #109 PSA 10
+$300
+Postage available",graded,PFL EN 109/094,en,PSA 10,300,AUD,,1,"bare $ read as AUD (owner's default, decision 29)",no set name; name + #109 should find PFL 109
+L23,Facebook Marketplace screenshot IMG_0506,"MUR Gold Dragonite Japanese PSA 10
+$1,000 (was $1,200)
+Hi!
+
+Selling my MUR Gold Dragonite Japanese!
+
+$1000 CASH!
+
+Slightly negotiable
+
+NO TRADES!
+
+Meet ups: Kings Cross station Or Town Hall station",graded,M2a JA 250/193,ja,PSA 10,1000,AUD,,1,"ask which card; bare $ read as AUD (owner's default, decision 29)","MUR = Mega Ultra Rare (gold); English name for a Japanese card, no number"
+L24,Facebook Marketplace screenshot IMG_0507,"Pokemon Giratina V Lost Origin 186 PSA 10
+$4,500
+IN HAND NOW
+
+would take trades for Riftbound",graded,LOR EN 186/196,en,PSA 10,4500,AUD,,1,"bare $ read as AUD (owner's default, decision 29)","alt art; 'Riftbound' is another card game, not part of the item"
+L25,Facebook Marketplace screenshot IMG_0508,"PSA 10 Mewtwo Vstar GG44/GG70
+$850
+Selling my PSA 10 Mewtwo Vstar.
+Pickups in Wetherill Park or Macquarie Park, free shipping also available aus wide.",graded,tcgdex:swsh12.5gg-GG44,en,PSA 10,850,AUD,0,1,"bare $ read as AUD (owner's default, decision 29)",Crown Zenith Galarian Gallery is a separate TCGdex set (swsh12.5gg); set not named in listing
+L26,Facebook Marketplace screenshot IMG_0509,"Pokemon TCG 30th Anniversary Pikachu 150/128
+$75
+Selling some duplicate pulls from 30th Anniversary set.
+
+Mint condition, priced off eBay last solds.
+
+Pickup in Enfield.",raw,tcgdex:30th-150,en,NM,75,AUD,,1,"bare $ read as AUD (owner's default, decision 29)","TCGdex calls the set '30th Celebration' (code 30C, shared with 30th Classic Collection)"
+L27,Facebook Marketplace screenshot IMG_0510,"Giratina VSTAR - Crown Zenith: Galarian Gallery, GG69/GG70
+$900 (was $950)
+Giratina VSTAR - Crown Zenith: Galarian Gallery, GG69/GG70
+
+$900
+
+Happy to trade at 80-90% depending on what you have, value my way.
+
+Pickup near Camden area",raw,tcgdex:swsh12.5gg-GG69,en,unknown,900,AUD,,1,"ask condition; bare $ read as AUD (owner's default, decision 29)",Galarian Gallery is a separate TCGdex set (swsh12.5gg); photo shows a case but text doesn't say graded
+L28,Facebook Marketplace screenshot IMG_0511,"Wts charizard SIR phantasmal flames
+$820
+Wts for $820 obo
+
+Can take trades as well",raw,PFL EN 125/094,en,unknown,820,AUD,,1,"ask which Charizard if more than one SIR fits; ask condition; bare $ read as AUD (owner's default, decision 29)",owner's test card; 'obo' = or best offer
+L29,Facebook Marketplace screenshot IMG_0512,"PSA 9 Pokemon Card Pikachu ex 247/191 Hyper Rare Holo Surging Sparks
+$200 (was $250)
+Pikachu ex 247/191
+Hyper Rare
+Surging Sparks
+
+PSA 9
+
+200 AUD
+
+Pick up at Riverwood or City CBD",graded,SSP EN 247/191,en,PSA 9,200,AUD,,1,price straight away (currency stated),the only listing that names its currency
+L30,Facebook Marketplace screenshot IMG_0513,"PSA 10 Mega Charizard X EX 223/193 M2a-mega Dream Attack Rare Japanese POKE...
+$405 (was $425)
+PSA10 accept Payid and PayPal, can post to anywhere AU with for free, with AU POST track parcel.
+
+Elevate your Pokémon TCG collection with the Mega Charizard X EX 223/193 from the M2A-MEGA DREAM EX set. This rare card boasts a stunning full art design, capturing the majestic presence of the fan-favourite Charizard in its Mega Evolution form. Its EX speciality ensures it stands out as a powerful addition to any deck or display.
+
+Proudly manufactured by Nintendo and graded a perfect 10 by the Professional Sports Authenticator (PSA), this Japanese card embodies premium quality and authenticity.",graded,M2a JA 223/193,ja,PSA 10,405,AUD,0,1,"bare $ read as AUD (owner's default, decision 29)",free postage; 'authenticity' claim must not be repeated; 'age of 6' line omitted (not about the card)
