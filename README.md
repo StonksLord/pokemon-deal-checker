@@ -17,8 +17,6 @@ Paste the listing and find out in a few seconds.
 
 ---
 
-## ✨ What it does
-
 Paste a listing as the seller posted it, slang and all:
 
 > `mega greninja ex SIR CRI 116/086 RM385 + 15 postage`
