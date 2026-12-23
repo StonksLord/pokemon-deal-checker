@@ -17,8 +17,6 @@ Paste the listing and find out in a few seconds.
 
 ---
 
-## <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/star-piece.png" height="24" alt=""> What it does
-
 Paste a listing as the seller posted it, slang and all:
 
 > `mega greninja ex SIR CRI 116/086 RM385 + 15 postage`
