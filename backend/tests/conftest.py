@@ -61,6 +61,25 @@ def default_routes() -> dict[str, str]:
         "api.tcgdex.net/v2/en/cards?name=moltres": fixture_text("tcgdex_en_search_moltres.json"),
         "api.tcgdex.net/v2/en/cards?name=articuno": fixture_text("tcgdex_en_search_articuno.json"),
         "api.tcgdex.net/v2/en/cards?name=charizard ex": fixture_text("tcgdex_en_search_charizard_ex.json"),
+        # Stage 3 evaluation lookup fixes (recorded 2026-12-23)
+        "raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv":
+            fixture_text("pokeapi_pokemon_species_names.csv"),
+        "api.tcgdex.net/v2/ja/cards?name=リザードン": fixture_text("tcgdex_ja_search_charizard_katakana.json"),
+        "api.tcgdex.net/v2/en/cards?name=magikarp": fixture_text("tcgdex_en_search_magikarp.json"),
+        "api.tcgdex.net/v2/en/cards?name=magikarp&rarity=eq:Illustration rare": fixture_text("tcgdex_en_search_magikarp_IR.json"),
+        "api.tcgdex.net/v2/en/sets?abbreviation.official=eq:CRZ": fixture_text("tcgdex_en_sets_abbr_CRZ.json"),
+        "api.tcgdex.net/v2/en/sets?abbreviation.official=eq:30C": fixture_text("tcgdex_en_sets_abbr_30C.json"),
+        "api.tcgdex.net/v2/en/sets/swsh12.5": fixture_text("tcgdex_en_set_swsh12.5.json"),
+        "api.tcgdex.net/v2/en/sets/swsh12.5gg": fixture_text("tcgdex_en_set_swsh12.5gg.json"),
+        "api.tcgdex.net/v2/en/sets/30th": fixture_text("tcgdex_en_set_30th.json"),
+        "api.tcgdex.net/v2/en/sets/30th-c": fixture_text("tcgdex_en_set_30th-c.json"),
+        "api.tcgdex.net/v2/en/sets/smp": fixture_text("tcgdex_en_set_smp.json"),
+        "api.tcgdex.net/v2/en/sets/sv02": fixture_text("tcgdex_en_set_sv02.json"),
+        "api.tcgdex.net/v2/ja/sets/ADV4": fixture_text("tcgdex_ja_set_ADV4.json"),
+        "api.tcgdex.net/v2/ja/sets/XY2": fixture_text("tcgdex_ja_set_XY2.json"),
+        "api.tcgdex.net/v2/ja/sets/XY9": fixture_text("tcgdex_ja_set_XY9.json"),
+        "api.tcgdex.net/v2/ja/sets/M3": fixture_text("tcgdex_ja_set_M3.json"),
+        "api.tcgdex.net/v2/ja/sets/MC": fixture_text("tcgdex_ja_set_MC.json"),
         "www.pokemonpricetracker.com/api/v2/sets?language=japanese&limit=200&offset=0":
             fixture_text("ppt_sets_japanese.json"),
         "www.pokemonpricetracker.com/api/v2/sets?language=japanese&limit=200&offset=200":

@@ -189,12 +189,14 @@ def test_japanese_by_english_set_name_and_number(make_deps, session):
     assert last(out)["payload"]["item"]["tcgdex_id"] == "M2-110"
 
 
-def test_japanese_without_set_asks_for_code(make_deps, session):
+def test_japanese_english_name_without_set_offers_the_japanese_cards(make_deps, session):
     ai = FakeAI(reading(card_or_product_name="Mega Charizard X ex", language="ja", condition="NM",
                         asking_price="550", currency_as_written="A$"))
     d, c, out = run(make_deps, session, ai)
-    assert out["pending"]["field"] == "lookup_text" and "M2 110/080" in out["pending"]["question"]
-    chat.answer(d, ai, c, "M2 110/080")
+    # decision 30: the English name is translated, so the Japanese printings are offered to tap
+    assert out["pending"]["field"] == "tcgdex_id"
+    assert "M2-110" in [o["value"] for o in out["pending"]["options"]]
+    chat.answer(d, ai, c, "M2-110")
     assert chat.check_out(session, c)["status"] == "priced"
 
 

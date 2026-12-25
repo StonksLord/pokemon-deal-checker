@@ -211,13 +211,11 @@ describe('format helpers', () => {
     expect(raw.container.querySelector('.cs')?.hasAttribute('data-slab')).toBe(false)
   })
 
-  it('the slab build never wears down with use: fresh results build in full, reopened ones show it built', () => {
-    for (const entrance of ['full', 'short', 'minimal']) {
+  it('the slab builds in full every time, fresh or reopened from History (owner, 2026-12-24)', () => {
+    for (const entrance of ['full', 'short', 'minimal', 'none']) {
       const r = render(<ResultView result={OVERPRICED_PSA10_AUD} entrance={entrance} />)
       expect(r.container.querySelector('.cs-slab')?.getAttribute('data-play')).toBe('full')
       r.unmount()
     }
-    const reopened = render(<ResultView result={OVERPRICED_PSA10_AUD} entrance="none" />)
-    expect(reopened.container.querySelector('.cs-slab')?.getAttribute('data-play')).toBe('none')
   })
 })

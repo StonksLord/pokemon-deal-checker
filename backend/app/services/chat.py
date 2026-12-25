@@ -21,7 +21,7 @@ from app.ai.guard import safe_checks, safe_summary
 from app.ai.schemas import ExtractedDeal
 from app.api.schemas import MONEY_RE, PriceCheckRequest
 from app.db.models import AiUsageLog, CheckMessage, DealCheck
-from app.services import card_search
+from app.services import card_search, ja_names
 from app.providers.base import ProviderError
 from app.services.price_check import Deps, _tcgdex_card, run_price_check
 from app.services.sealed_search import search_sealed
@@ -180,7 +180,12 @@ def card_candidates(d: Deps, st: dict):
     lang = st["language"]
     res = None
     if st.get("lookup_text"):  # the user typed a name or code in answer to a question
-        res = card_search.search_cards(d, lang, st.pop("lookup_text"))
+        typed = st.pop("lookup_text")
+        res = card_search.search_cards(d, lang, typed)
+        # a Japanese card's number typed on its own ("110/080", "#764"): find it by number, to confirm
+        m = re.fullmatch(r"\s*#?(\d{1,4})\s*(?:/\s*(\d{1,4}))?\s*", typed)
+        if lang == "ja" and not res.candidates and m:
+            res = card_search.search_ja_by_number(d, m.group(1), m.group(2))
     elif st.get("set_code") and st.get("number"):
         res = card_search.search_by_code(d, lang, st["set_code"], st["number"], st.get("total"))
     elif st.get("set_name") and st.get("number"):
@@ -196,11 +201,30 @@ def card_candidates(d: Deps, st: dict):
         if only_set is None and st.get("set_code"):
             s = card_search._resolve_set(d, "en", st["set_code"])
             only_set = s["id"] if s else None
-        q = " ".join(p for p in (st["name"], st.get("rarity"), st.get("number")) if p)
+        # only a known rarity abbreviation joins the search words; "Illustration Rare" spelled out would
+        # otherwise be searched as part of the card's name (eval L16)
+        q = " ".join(p for p in (st["name"], card_search.rarity_token(st.get("rarity")), st.get("number")) if p)
         if card_search.parse_code(q):
             res = card_search.search_cards(d, "en", q)
         else:
             res = card_search.search_by_name(d, "en", q, only_set_id=only_set)
+    if lang == "ja" and (res is None or not res.candidates) and st.get("number"):
+        # An English name for a Japanese card: find it by number instead, for the user to confirm (eval L06/L10/L21)
+        by_number = card_search.search_ja_by_number(d, st["number"], st.get("total"))
+        if by_number.candidates:
+            res = by_number
+    if lang == "ja" and (res is None or not res.candidates) and st.get("name"):
+        # No number either: translate the Pokémon's name and search Japanese cards, within the set if
+        # one is named (decision 30). Shown for the user to confirm.
+        only_set = None
+        if st.get("set_code"):
+            s = card_search._resolve_set(d, "ja", st["set_code"])
+            only_set = s["id"] if s else None
+        if only_set is None and st.get("set_name"):
+            only_set = card_search.ja_set_id_by_english_name(d, st["set_name"])
+        by_name = ja_names.search_ja_by_english_name(d, st["name"], only_set)
+        if by_name.candidates:
+            res = by_name
     return res
 
 
@@ -212,19 +236,21 @@ def _identify_card(d: Deps, check: DealCheck, st: dict) -> bool:
         hint = "M2 110/080" if lang == "ja" else "CRI EN 116/086"
         why = " ".join(res.notes) if res and res.notes else ""
         if lang == "ja" and res is None:
-            why = "Japanese cards are listed in Japanese, so I need the code to find it."
-        _ask(d, check, "lookup_text",
-             f"I couldn't find the card. {why} What's the code at the bottom of the card (e.g. {hint})?".replace("  ", " "),
-             allow_text=True)
+            why = "Japanese cards are listed in Japanese, so I need the card number to find it."
+        ask = (f"What's the code or number at the bottom of the card (e.g. {hint}, or just 110/080)?" if lang == "ja"
+               else f"What's the code at the bottom of the card (e.g. {hint})?")
+        _ask(d, check, "lookup_text", f"I couldn't find the card. {why} {ask}".replace("  ", " "), allow_text=True)
         return False
-    if len(res.candidates) == 1:
+    if len(res.candidates) == 1 and not res.confirm:
         st["tcgdex_id"] = res.candidates[0].tcgdex_id
         st["card_label"] = f"{res.candidates[0].name} · {res.candidates[0].set_name} #{res.candidates[0].number}"
         return True
     st["candidate_ids"] = [c.tcgdex_id for c in res.candidates]
     # allow_text: "not listed? type the code" is always available, so a missing card never strands the check (F9)
-    _ask(d, check, "tcgdex_id", "Which card is it? Tap one, or type the code at the bottom of the card if it isn't here.",
-         _candidate_options(d, lang, res.candidates), allow_text=True)
+    question = ("Which card is it? Tap one, or type the code at the bottom of the card if it isn't here."
+                if len(res.candidates) > 1 else
+                "Is this the card? Tap it to confirm, or type the code at the bottom of the card if it isn't.")
+    _ask(d, check, "tcgdex_id", question, _candidate_options(d, lang, res.candidates), allow_text=True)
     return False
 
 

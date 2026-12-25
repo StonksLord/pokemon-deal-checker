@@ -27,3 +27,15 @@ transport, so tests never call the network or spend Pokemon Price Tracker credit
 
 Any fixture a test *modifies* in code (for example, adding a second printing) is marked
 "DERIVED FIXTURE" at the point of modification.
+
+### Added for the Stage 3 evaluation lookup fixes (TCGdex, recorded 2026-12-23)
+
+| File | Source |
+|---|---|
+| `tcgdex_en_set_{swsh12.5,swsh12.5gg,30th,30th-c,smp,sv02}.json` | TCGdex `/v2/en/sets/{id}` (Crown Zenith and its Galarian Gallery, both 30th sets, SM promos, Paldea Evolved) |
+| `tcgdex_en_sets_abbr_{CRZ,30C}.json` | TCGdex `/v2/en/sets?abbreviation.official=eq:{code}` (30C matches two sets) |
+| `tcgdex_ja_set_{ADV4,XY2,XY9,M3,MC}.json` | TCGdex `/v2/ja/sets/{id}` (the Japanese sets with 80 official cards, plus MC; ADV4/XY2/XY9 have no card lists) |
+| `tcgdex_en_search_magikarp{,_IR}.json` | TCGdex `/v2/en/cards?name=magikarp` (and with `rarity=eq:Illustration rare`) |
+| `pokeapi_pokemon_species_names.csv` | PokéAPI data file `data/v2/csv/pokemon_species_names.csv` from its GitHub repository (decision 30) |
+| `tcgdex_ja_search_charizard_katakana.json` | TCGdex `/v2/ja/cards?name=リザードン` |
+

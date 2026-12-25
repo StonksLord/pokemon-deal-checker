@@ -1,0 +1,8 @@
+# Set names sellers use that differ from TCGdex's name for the set (Stage 3 evaluation).
+# Matched after normalising (case, spaces and punctuation ignored). Value: the TCGdex set ID.
+# Only add names that can mean exactly one set.
+
+[aliases]
+"30th Anniversary" = "30th"
+"Pokemon 30th Anniversary" = "30th"
+"30th Anniversary Celebration" = "30th"

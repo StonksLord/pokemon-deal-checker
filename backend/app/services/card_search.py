@@ -22,6 +22,7 @@ from app.services.cache import cached_fetch
 from app.services.price_check import Deps
 
 RARITY_FILE = Path(__file__).resolve().parents[2] / "config" / "rarity_abbreviations.toml"
+ALIASES_FILE = Path(__file__).resolve().parents[2] / "config" / "set_aliases.toml"
 MAX_RESULTS = 24
 
 _NUM = r"[A-Za-z]{0,3}\d{1,4}"
@@ -32,6 +33,24 @@ NUMBER_FIRST = re.compile(rf"^\s*({_NUM})\s*/\s*({_NUM})\s+([A-Za-z0-9]{{1,8}})(
 @lru_cache
 def rarity_abbreviations() -> dict[str, str]:
     return {k.upper(): v for k, v in tomllib.loads(RARITY_FILE.read_text())["abbreviations"].items()}
+
+
+@lru_cache
+def set_aliases() -> dict[str, str]:
+    """Seller's set name (normalised) -> TCGdex set ID, for names that differ from TCGdex's."""
+    return {_norm(k): v for k, v in tomllib.loads(ALIASES_FILE.read_text())["aliases"].items()}
+
+
+def rarity_token(rarity: str | None) -> str | None:
+    """A rarity as a search word: its abbreviation ('Illustration Rare' -> 'IR', 'SIR' -> 'SIR'), or None
+    for rarities we don't know, which would otherwise be searched as if they were part of the card name."""
+    if not rarity:
+        return None
+    r = rarity.strip()
+    abbr = rarity_abbreviations()
+    if r.upper() in abbr:
+        return r.upper()
+    return next((k for k, v in abbr.items() if v.lower() == r.lower()), None)
 
 
 @dataclass
@@ -49,6 +68,9 @@ class SearchResult:
     query_type: str  # code | name
     candidates: list[Candidate] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # True when the match rests on the number alone (the name couldn't be checked): even a single
+    # candidate must be shown for the user to confirm, never picked automatically.
+    confirm: bool = False
 
 
 def parse_code(q: str) -> tuple[str, str, str] | None:
@@ -93,35 +115,100 @@ def _image(card: dict) -> str | None:
     return f"{card['image']}/high.webp" if card.get("image") else None
 
 
-def _resolve_set(d: Deps, lang: str, code: str) -> dict | None:
+def _get_set(d: Deps, lang: str, set_id: str) -> dict:
+    return _get_json(d, f"set:{lang}:{set_id}", f"{BASE_URL}/{lang}/sets/{quote(set_id, safe='')}",
+                     d.settings.catalogue_cache_ttl_hours)
+
+
+def _resolve_sets(d: Deps, lang: str, code: str) -> list[dict]:
+    """Every set printed with this code. Usually one; some codes are shared (30C is on both 30th sets)."""
     ttl = d.settings.catalogue_cache_ttl_hours
     if lang == "en":
         found = _get_json(d, f"set-abbr:en:{code.upper()}", f"{BASE_URL}/en/sets", ttl,
                           params={"abbreviation.official": f"eq:{code.upper()}"})
-        set_id = found[0]["id"] if len(found) == 1 else None
-    else:
-        # Japanese sets have no abbreviation field; their IDs are the printed codes (e.g. M2, SV2a).
-        ids = {i.lower(): i for i in _set_names(d, lang)}
-        set_id = ids.get(code.lower())
-    if set_id is None:
-        return None
-    return _get_json(d, f"set:{lang}:{set_id}", f"{BASE_URL}/{lang}/sets/{quote(set_id, safe='')}", ttl)
+        return [_get_set(d, lang, f["id"]) for f in found[:4]]
+    # Japanese sets have no abbreviation field; their IDs are the printed codes (e.g. M2, SV2a).
+    ids = {i.lower(): i for i in _set_names(d, lang)}
+    set_id = ids.get(code.lower())
+    return [_get_set(d, lang, set_id)] if set_id else []
+
+
+def _resolve_set(d: Deps, lang: str, code: str) -> dict | None:
+    sets = _resolve_sets(d, lang, code)
+    return sets[0] if len(sets) == 1 else None
+
+
+GALLERY = re.compile(r"^(GG|TG)\d", re.I)
+
+
+def _card_in_set_or_gallery(d: Deps, lang: str, s: dict, number: str, total: str | None, label: str) -> SearchResult:
+    """Galarian Gallery (GG..) and Trainer Gallery (TG..) cards live in separate TCGdex sets
+    ('swsh12.5' -> 'swsh12.5gg', 'swsh9' -> 'swsh9tg'), so look there when the main set lacks the number."""
+    res = card_in_set(s, number, total, label)
+    if res.candidates or not (m := GALLERY.match(number)):
+        return res
+    try:
+        sub = _get_set(d, lang, f"{s['id']}{m.group(1).lower()}")
+    except NotFound:
+        return res
+    sub_res = card_in_set(sub, number, None, label)
+    return sub_res if sub_res.candidates else res
 
 
 def search_by_code(d: Deps, lang: str, set_code: str, number: str, total: str | None) -> SearchResult:
-    s = _resolve_set(d, lang, set_code)
+    sets = _resolve_sets(d, lang, set_code)
     lang_name = "English" if lang == "en" else "Japanese"
-    if s is None:
+    if not sets:
         res = SearchResult("code")
         res.notes.append(f"No {lang_name} set has the code '{set_code.upper()}'. Check the code, or search by name.")
         return res
-    return card_in_set(s, number, total, label=set_code.upper())
+    results = [_card_in_set_or_gallery(d, lang, s, number, total, set_code.upper()) for s in sets]
+    if len(results) == 1:
+        return results[0]
+    hits = [r for r in results if r.candidates]
+    if len(hits) == 1:
+        return hits[0]
+    merged = SearchResult("code")  # shared code: the number exists in several sets, so the user picks
+    for r in hits or results:
+        merged.candidates += r.candidates
+        merged.notes += [] if hits else r.notes
+    return merged
 
 
 def search_in_set_id(d: Deps, lang: str, set_id: str, number: str, total: str | None = None) -> SearchResult:
-    s = _get_json(d, f"set:{lang}:{set_id}", f"{BASE_URL}/{lang}/sets/{quote(set_id, safe='')}",
-                  d.settings.catalogue_cache_ttl_hours)
-    return card_in_set(s, number, total, label=s.get("name", set_id))
+    s = _get_set(d, lang, set_id)
+    return _card_in_set_or_gallery(d, lang, s, number, total, s.get("name", set_id))
+
+
+# Black Star promos: the code printed on the card -> TCGdex promo set. SM/SWSH/XY/BW keep their letters in
+# the card number ("SM210"); SVP and MEP number plainly ("085").
+PROMO_SETS = {"SM": "smp", "SWSH": "swshp", "XY": "xyp", "BW": "bwp", "SVP": "svp", "MEP": "mep"}
+PROMO_CODE = re.compile(r"^\s*(SWSH|SVP|MEP|SM|XY|BW)\s*[-#]?\s*(\d{1,4})\s*$", re.I)
+
+
+def search_promo(d: Deps, prefix: str, num: str) -> SearchResult:
+    p = prefix.upper()
+    number = num if p in ("SVP", "MEP") else f"{p}{num}"
+    return search_in_set_id(d, "en", PROMO_SETS[p], number)
+
+
+def search_ja_by_number(d: Deps, number: str, total: str | None) -> SearchResult:
+    """Japanese card from its number when only an English name is known (TCGdex names Japanese cards in
+    Japanese, so the name can't be checked). Looks in the Japanese sets whose official count matches the
+    /total, or that are big enough for the number. Always returned for the user to confirm."""
+    res = SearchResult("code", confirm=True)
+    if not number.isdigit():
+        return res
+    sets = _get_json(d, "sets:ja", f"{BASE_URL}/ja/sets", d.settings.catalogue_cache_ttl_hours)
+    if total and total.isdigit():
+        pool = [s for s in sets if (s.get("cardCount") or {}).get("official") == int(total)]
+    else:
+        pool = [s for s in sets if ((s.get("cardCount") or {}).get("total") or 0) >= int(number)]
+    if not pool or len(pool) > 12:  # too many sets to be useful: ask for the code instead
+        return res
+    for s in pool:
+        res.candidates += card_in_set(_get_set(d, "ja", s["id"]), number, None, s["id"]).candidates
+    return res
 
 
 def card_in_set(s: dict, number: str, total: str | None, label: str) -> SearchResult:
@@ -213,6 +300,8 @@ def search_by_name(d: Deps, lang: str, q: str, only_set_id: str | None = None) -
 
 def search_cards(d: Deps, lang: str, q: str) -> SearchResult:
     try:
+        if lang == "en" and (m := PROMO_CODE.match(q)):  # "SM210", "SWSH 050", "SVP 085"
+            return search_promo(d, m.group(1), m.group(2))
         if code := parse_code(q):
             return search_by_code(d, lang, *code)
         return search_by_name(d, lang, q)
@@ -226,11 +315,34 @@ def _norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+def _name_variants(name: str):
+    """Ways sellers write a set name: as is, with a series in front ('Scarlet & Violet – Paldea Evolved',
+    'SV Obsidian Flames', 'Crown Zenith: Galarian Gallery'), so also the part after the separator and the
+    name with leading words dropped. Each variant must still match a whole set name exactly."""
+    yield name
+    parts = [p for p in re.split(r"\s*[\u2013\u2014:|]\s*|\s+-\s+", name) if p.strip()]
+    if len(parts) > 1:
+        yield parts[-1]
+        yield parts[0]
+    words = name.split()
+    for i in range(1, len(words)):
+        yield " ".join(words[i:])
+
+
 def en_set_id_by_name(d: Deps, name: str) -> str | None:
-    """English set name -> TCGdex set ID. Exact (normalised) match only; no fuzzy guessing."""
-    target = _norm(name)
-    hits = [sid for sid, sname in _set_names(d, "en").items() if _norm(sname) == target]
-    return hits[0] if len(hits) == 1 else None
+    """English set name -> TCGdex set ID. Exact (normalised) matches only, no fuzzy guessing: tries the
+    owner's alias list, then the name variants above, and stops at the first variant naming one set."""
+    names = _set_names(d, "en")
+    for variant in _name_variants(name):
+        if (alias := set_aliases().get(_norm(variant))) and alias in names:
+            return alias
+        target = _norm(variant)
+        hits = [sid for sid, sname in names.items() if _norm(sname) == target]
+        if len(hits) == 1:
+            return hits[0]
+        if len(hits) > 1:
+            return None
+    return None
 
 
 def ja_set_id_by_english_name(d: Deps, name: str) -> str | None:

@@ -47,9 +47,9 @@ export function slabFor(item: Result['item']): SlabSpec | null {
   }
 }
 
-/** The slab build is a reward, not chrome: every fresh graded result plays it in full, however many
- *  results came before (owner, 2026-12-23). Only reopened checks show it already built. */
-const SLAB_PLAY: Record<string, SlabPlay> = { full: 'full', short: 'full', minimal: 'full', none: 'none' }
+/** The slab build is a reward, not chrome: it plays in full every time a graded check opens, whether
+ *  fresh or reopened from History (owner, 2026-12-24). Reduced motion still shows it finished. */
+const SLAB_PLAY: Record<string, SlabPlay> = { full: 'full', short: 'full', minimal: 'full', none: 'full' }
 
 export function ResultView({ result, entrance = 'full' }: { result: ChatResult; entrance?: string }) {
   const { item, verdict } = result

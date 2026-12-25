@@ -27,7 +27,8 @@ class ExtractedDeal(Strict):
         description="Official English name with slang expanded (e.g. 'zard' -> 'Charizard', 'greninja ex' -> "
         "'Greninja ex'; keep 'Mega' and 'ex'). For sealed: the product name, e.g. 'Phantasmal Flames Elite "
         "Trainer Box'. Null if not stated.")
-    set_name: str | None = Field(description="Set name as stated (e.g. 'Chaos Rising', '151', 'Inferno X'). Null if not stated.")
+    set_name: str | None = Field(description="Set name as stated (e.g. 'Chaos Rising', '151', 'Inferno X'), including "
+                                 "anniversary or celebration sets ('30th Anniversary', 'Celebrations'). Null if not stated.")
     set_code: str | None = Field(description="Set code printed on the card if stated (e.g. 'CRI', 'MEW', 'M2'). Null if not stated.")
     card_number: str | None = Field(description="Card number as written, e.g. '116/086' or '116'. Null if not stated.")
     rarity: str | None = Field(description="Rarity or its abbreviation as written, e.g. 'SIR', 'IR', 'SAR'. Null if not stated.")

@@ -143,7 +143,7 @@ export const PREVIEW_STATES: PreviewState[] = [
   { name: 'result-overpriced', group: 'Result', title: 'Overpriced', render: () => <ResultView result={OVERPRICED} /> },
   { name: 'result-psa', group: 'Result', title: 'Graded PSA 10: the slab builds round the card', render: () => <ResultView result={OVERPRICED_PSA10_AUD} /> },
   { name: 'result-cgc', group: 'Result', title: 'Graded CGC 9: plain case, no label', render: () => <ResultView result={CGC_9} /> },
-  { name: 'result-psa-reopened', group: 'Result', title: 'Graded PSA 10, reopened: slab already built', render: () => <ResultView result={OVERPRICED_PSA10_AUD} entrance="none" /> },
+  { name: 'result-psa-reopened', group: 'Result', title: 'Graded PSA 10, reopened from History: builds again', render: () => <ResultView result={OVERPRICED_PSA10_AUD} entrance="none" /> },
   { name: 'result-suspicious', group: 'Result', title: 'Suspiciously cheap', render: () => <ResultView result={SUSPICIOUS} /> },
   {
     name: 'result-fair-ja-noimage', group: 'Result', title: 'Fair, Japanese, no image, low confidence',
